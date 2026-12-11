@@ -1,8 +1,8 @@
 # Nine-package AgentServer integration
 
 This standalone Mix project belongs to the ecosystem, not Spectre core. It tests
-the complete AgentServer/GAM workflow against the published Hex Spectre 0.4
-package and nine companion source revisions selected by
+the complete AgentServer/GAM workflow against the pinned Spectre 0.5
+checkout and nine companion source revisions selected by
 [`ecosystem.json`](../../ecosystem.json). The ecosystem CI checks those exact
 companion commits out as siblings before running this project. No
 satellite dependency or integration suite is added to the core package.
@@ -19,8 +19,8 @@ mix deps.get
 mix test
 ```
 
-`support/workflow.ex` contains the complete Stack, Agent and Server. All helper
-functions are generated from installed package descriptors. The workflow uses:
+`support/workflow.ex` contains the complete Stack, Agent and Server. Lens and Mnemonic use
+`call_tool/4` with typed arguments. Other installations expose generated helpers. The workflow uses:
 
 1. Directive to initialize a portable task and Prism to select a model.
 2. Mnemonic to recall existing information from the Stack's isolated engine.
@@ -70,30 +70,30 @@ provider credentials, live browser protocols or an existing application's
 migration. Run ExUnit suites serially when using this checkout: legacy package
 tests share temporary fixture paths across VMs.
 
-## Reusable Skill scenario
+## Reusable Activity scenario
 
-The suite also mounts the same nine-tool workflow as `Outreach.Skill` with its
+The suite also mounts the same nine-tool workflow as `Outreach.Activity` with its
 own Server runtime. It asserts scoped Kinetic provenance, shared GAM attribution,
 email/notice effects, and confirmation before saving the report. AgentServer
-automatically records Skill invocation evidence; `skill_options` supplies
+automatically records Activity invocation evidence; `activity_mount_options` supplies
 process-local startup data. The configuration permits the exact scoped Kinetic
-operation for the mounted Skill. Ledger/Lab inspect the current runtime
+operation for the mounted Activity. Ledger/Lab inspect the current runtime
 checkpoint, avoiding a hard-coded root key. No live provider keys or real
 outbound email are used.
 
 The child uses the root's **same automatic GAM connection and authority ledger**;
 it does not start another Domain or provision an independent mandate. Its state,
 pending requests and checkpoint remain local. The test reads `Server.gam_view`
-through the root consumer and asserts the email and save Acts plus Skill
-invocation Evidence in that one projection. See the [Skill ownership and consent
-contract](https://github.com/elchemista/spectre/blob/0.4.0/docs/SKILLS.md) for the concurrent two-Skill case exercised by the
-[LiveView demo](https://github.com/elchemista/spectre/blob/0.4.0/docs/DEMO.md).
+through the root consumer and asserts the email and save Acts plus Activity
+invocation Evidence in that one projection. See the [Activity ownership and consent
+contract](https://github.com/elchemista/spectre/blob/0.5.0/docs/ACTIVITY_MOUNTS.md) for the concurrent two-Activity case exercised by the
+[LiveView demo](https://github.com/elchemista/spectre/blob/0.5.0/docs/DEMO.md).
 
 ## OTP process and CPU profile
 
 Run `ERL_FLAGS='+S 4:4' mix run bench/profile_stack.exs` in this directory.
 The isolated developer probe executes the same four integration scenarios,
-including the Skill flow, and samples all live BEAM processes every 50 ms.
+including the Activity flow, and samples all live BEAM processes every 50 ms.
 It writes per-process reductions/memory/mailbox observations and `:eprof` call
 costs to `/tmp/spectre-stack-profile` (override with `PROFILE_OUTPUT`). Fixtures
 simulate external providers; this does not profile remote services or prove

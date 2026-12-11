@@ -65,7 +65,10 @@ defmodule Outreach.Server do
   # Business restrictions can narrow configured authority. They cannot bypass
   # GAM admission, grant consumption, confirmation or outcome recording.
   def handle_action(%{operation: operation, args: args} = action, ctx)
-      when operation in [{:kinetic, :send_email}, {{:skill, :outreach}, :kinetic, :send_email}] do
+      when operation in [
+             {:kinetic, :send_email},
+             {{:activity_mount, :outreach}, :kinetic, :send_email}
+           ] do
     if args["to"] == "dev@example.com",
       do: super(action, ctx),
       else: {:reject, :recipient_not_allowed}
@@ -109,19 +112,25 @@ defmodule Outreach.Server do
     do: prism(ctx, %{purpose: :response_generation}, on_result: :prism)
 
   defp next(:prism, {:selected, _}, ctx),
-    do: mnemonic(ctx, {:recall, "Luca Shopify"}, on_result: :recall)
+    do: call_tool(ctx, {:mnemonic, :recall}, %{cue: "Luca Shopify"}, on_result: :recall)
 
   defp next(:recall, {:ok, memories}, ctx),
     do:
       ctx
       |> assign(:memories, memories)
-      |> lens({:open, "https://shop.example.test"}, on_result: :opened)
+      |> call_tool({:lens, :open}, %{url: "https://shop.example.test"}, on_result: :opened)
 
   defp next(:opened, {:ok, tab}, ctx),
-    do: ctx |> assign(:tab, tab) |> lens({:look, tab}, on_result: :looked)
+    do:
+      ctx
+      |> assign(:tab, tab)
+      |> call_tool({:lens, :look}, %{target: %{tab: tab}}, on_result: :looked)
 
   defp next(:looked, {:ok, view}, ctx),
-    do: ctx |> assign(:page, view) |> lens({:close, ctx.assigns.tab}, on_result: :closed)
+    do:
+      ctx
+      |> assign(:page, view)
+      |> call_tool({:lens, :close}, %{tab: ctx.assigns.tab}, on_result: :closed)
 
   defp next(:closed, {:ok, _}, ctx),
     do:
@@ -161,10 +170,16 @@ defmodule Outreach.Server do
 
   defp next(:lab, {:ok, _}, ctx),
     do:
-      mnemonic(ctx, {:remember, "Luca was contacted about his Shopify site."}, on_result: :saved)
+      call_tool(
+        ctx,
+        {:mnemonic, :remember},
+        %{observation: "Luca was contacted about his Shopify site."}, on_result: :saved)
 
   defp next(:saved, {:governed, %{outcome: %{status: :succeeded}}}, ctx),
-    do: mnemonic(ctx, {:recall, "Luca Shopify"}, on_result: :recalled_after_save)
+    do:
+      call_tool(ctx, {:mnemonic, :recall}, %{cue: "Luca Shopify"},
+        on_result: :recalled_after_save
+      )
 
   defp next(:saved, {:consent, status}, ctx)
        when status in [:rejected, :expired, :closed_by_policy],

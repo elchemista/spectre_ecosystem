@@ -31,6 +31,15 @@ defmodule Spectre.Ecosystem.RepositoryContractTest do
              ])
   end
 
+  test "the governed integration locks all four additional sources and runs the recovery suite" do
+    pins = File.read!(Path.join(@root, "governed.json")) |> JSON.decode!()
+    assert Enum.sort(Map.keys(pins)) == ~w(ex_gam ex_gip gam spectre_gip)
+    for {_repository, sha} <- pins, do: assert(Regex.match?(~r/^[a-f0-9]{40}$/, sha))
+    workflow = File.read!(Path.join(@root, ".github/workflows/ci.yml"))
+    assert workflow =~ "python3 scripts/governed.py --profile"
+    assert workflow =~ ~s|[d["core"], *d["packages"]]|
+  end
+
   test "all external Actions are pinned to full commit SHAs" do
     workflows = Path.wildcard(Path.join(@root, ".github/workflows/*.{yml,yaml}"))
     assert length(workflows) == 2
@@ -76,7 +85,7 @@ defmodule Spectre.Ecosystem.RepositoryContractTest do
     assert workflow =~ "mix test --cover --export-coverage ram"
 
     assert workflow =~
-             "SPECTRE_TEST_PROJECTION=1 mix test test/gam --cover --export-coverage projection"
+             "SPECTRE_TEST_PROJECTION=1 mix test test/server test/server_gam_test.exs --cover --export-coverage projection"
 
     assert workflow =~ "mix test.coverage"
     assert workflow =~ ~s(elif [[ "$TEST_ARGS" == "--cover" ]])

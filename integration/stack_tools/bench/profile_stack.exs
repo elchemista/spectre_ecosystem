@@ -1,5 +1,5 @@
 # From integration/stack_tools: ERL_FLAGS='+S 4:4' mix run bench/profile_stack.exs
-# Profiles the real nine-package/Skill integration suite in an isolated BEAM VM.
+# Profiles the real nine-package/Activity integration suite in an isolated BEAM VM.
 for path <- Path.wildcard(Path.join(to_string(:code.lib_dir()), "tools-*/ebin")),
   do: :code.add_patha(String.to_charlist(path))
 ExUnit.start(autorun: false)

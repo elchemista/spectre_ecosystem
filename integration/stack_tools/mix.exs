@@ -4,7 +4,7 @@ defmodule SpectreStackToolsIntegration.MixProject do
   def project do
     [
       app: :spectre_stack_tools_integration,
-      version: "0.4.0",
+      version: "0.5.0",
       elixir: "~> 1.19",
       elixirc_paths: ["support"],
       deps: deps()
@@ -29,7 +29,7 @@ defmodule SpectreStackToolsIntegration.MixProject do
         {:spectre, path: Path.expand(path), override: true}
 
       _unset ->
-        {:spectre, "~> 0.4.0", override: true}
+        {:spectre, "~> 0.5.0", override: true}
     end
   end
 end

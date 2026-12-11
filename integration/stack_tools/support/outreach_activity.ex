@@ -1,5 +1,5 @@
-defmodule Outreach.Skill do
-  use Spectre.Skill,
+defmodule Outreach.Activity do
+  use Spectre.Activity,
     id: :outreach,
     server: Outreach.Server,
     prompt_root: Path.expand("../prompts", __DIR__)

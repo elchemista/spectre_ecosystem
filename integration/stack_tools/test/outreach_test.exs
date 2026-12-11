@@ -24,7 +24,7 @@ defmodule Outreach.IntegrationTest do
     memory_options = [namespace: namespace, stack_runtime: Outreach.StackRuntime]
     gam_path = Path.join(System.tmp_dir!(), namespace <> "-gam")
     on_exit(fn -> File.rm_rf(gam_path) end)
-    config = Outreach.Configuration.gam(gam_path, store)
+    config = Outreach.Configuration.gam(gam_path, store) |> Keyword.put(:shutdown_timeout, 500)
 
     opts = [
       agent: Outreach.Agent,
@@ -53,7 +53,10 @@ defmodule Outreach.IntegrationTest do
 
   test "all nine installed tools participate in one real Server/GAM loop; only confirmed report is saved",
        c do
-    assert map_size(Outreach.Server.__spectre_server_tools__()) == 9
+    for id <- ~w(beam directive kinetic spectre_lab spectre_ledger lens mnemonic prism pulse)a do
+      assert {:ok, _} = Spectre.Stack.installation(Outreach.Agent, id)
+    end
+
     assert {:ok, _} = Server.input(c.server, "start")
     assert_receive {:outreach_result, :directive, {:directive, _}}, 5000
     assert_receive {:outreach_result, :prism, {:selected, _}}, 5000
@@ -210,31 +213,31 @@ defmodule Outreach.IntegrationTest do
     assert_no_public_al()
   end
 
-  test "all installed helpers run inside a Skill with one shared GAM ledger", c do
+  test "all installed tools run inside an Activity with one shared GAM ledger", c do
     :ok = stop_supervised(Spectre.Server.Runtime)
-    skill_path = c.gam_path <> "-skill"
-    on_exit(fn -> File.rm_rf(skill_path) end)
+    activity_path = c.gam_path <> "-activity"
+    on_exit(fn -> File.rm_rf(activity_path) end)
 
     config =
       c.opts[:gam]
-      |> Keyword.put(:storage, {:disk, skill_path})
+      |> Keyword.put(:storage, {:disk, activity_path})
       |> Keyword.update!(:operations, fn operations ->
         {email, operations} = Map.pop!(operations, {:kinetic, :send_email})
-        Map.put(operations, {{:skill, :outreach}, :kinetic, :send_email}, email)
+        Map.put(operations, {{:activity_mount, :outreach}, :kinetic, :send_email}, email)
       end)
 
     opts =
       c.opts
-      |> Keyword.put(:agent, Outreach.SkillAgent)
-      |> Keyword.put(:checkpoint, {Spectre.Ledger.ServerStore, c.store, :skill_agent})
-      |> Keyword.put(:skill_options, %{outreach: [init_arg: self()]})
+      |> Keyword.put(:agent, Outreach.ActivityAgent)
+      |> Keyword.put(:checkpoint, {Spectre.Ledger.ServerStore, c.store, :activity_agent})
+      |> Keyword.put(:activity_mount_options, %{outreach: [init_arg: self()]})
       |> Keyword.put(:gam, config)
 
     root = start_supervised!({Server, opts}, restart: :temporary)
     assert {:ok, _} = Server.input(root, "start")
     assert_receive {:outreach_result, :kinetic, {:prepared, %{actions: [proposal]}}}, 5000
-    assert proposal.metadata.owner == Outreach.Skill
-    assert proposal.metadata.scope == {:skill, :outreach}
+    assert proposal.metadata.owner == Outreach.Activity
+    assert proposal.metadata.scope == {:activity_mount, :outreach}
 
     for tag <- [
           :directive,
@@ -257,9 +260,14 @@ defmodule Outreach.IntegrationTest do
     end
 
     acknowledge_presentation(root)
-    assert_receive {Server, ^root, {:skill, :outreach, {:pending, _, _}}}, 5000
+
+    assert_receive {Server, ^root,
+                    {:activity, %{key: :outreach, type: {:mount, :outreach}},
+                     {:output, {:pending, _, _}}}},
+                   5000
+
     assert effect_count(root, "report.save") == 0
-    assert {:ok, _} = Server.input(root, "yes", skill: :outreach)
+    assert {:ok, _} = Server.input(root, "yes", activity: :outreach)
 
     assert_receive {:outreach_result, :saved, {:governed, %{outcome: %{status: :succeeded}}}},
                    5000

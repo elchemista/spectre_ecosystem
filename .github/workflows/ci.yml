@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  push:
+    branches: [feat/governed-recovery]
   pull_request:
   workflow_dispatch:
 
@@ -29,7 +31,7 @@ jobs:
 
       - name: Check out reviewed companion revisions
         run: |
-          sources=$(python3 -c 'import json; d=json.load(open("checkouts/spectre_ecosystem/ecosystem.json")); print(json.dumps(d["packages"]))')
+          sources=$(python3 -c 'import json; d=json.load(open("checkouts/spectre_ecosystem/ecosystem.json")); print(json.dumps([d["core"], *d["packages"]]))')
           export DEPENDENCY_SOURCES="$sources"
           python3 checkouts/spectre_ecosystem/scripts/checkout_dependencies.py
 
@@ -46,11 +48,35 @@ jobs:
 
       - name: Compile and test the complete Stack
         working-directory: checkouts/spectre_ecosystem/integration/stack_tools
+        env:
+          SPECTRE_PATH: ${{ github.workspace }}/checkouts/spectre
         run: |
           mix deps.get --check-locked
           mix compile --warnings-as-errors
-          mix deps | grep -E '^\* spectre 0\.4\.[0-9]+ \(Hex package\)'
+          mix deps | grep -E '^\* spectre ' | grep -F -- "($SPECTRE_PATH) (mix)"
           mix test --max-cases 4
+
+  governed:
+    name: Governed recovery and PostgreSQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      MIX_ENV: test
+      ERL_FLAGS: "+S 4:4"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1
+        with:
+          elixir-version: "1.19.x"
+          otp-version: "28.x"
+      - name: Locate PostgreSQL tools
+        run: printf '%s\n' "$(pg_config --bindir)" >>"$GITHUB_PATH"
+      - name: Test pinned sources and publish the local profile to the job summary
+        run: |
+          python3 scripts/governed.py --profile "$RUNNER_TEMP/otp-profile"
+          cat "$RUNNER_TEMP/otp-profile/report.md" >>"$GITHUB_STEP_SUMMARY"
 
   quality:
     name: Format, compile, tests and CLI contracts

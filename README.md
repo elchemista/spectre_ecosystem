@@ -1,5 +1,33 @@
 # Spectre Ecosystem
 
+## Revisione del recupero delle operazioni
+
+Per provare il percorso completo usa le revisioni di
+[ecosystem.json](ecosystem.json) e [governed.json](governed.json).
+Il comando seguente scarica i sei repository necessari in una cartella
+temporanea e verifica ogni SHA prima di compilare.
+
+```sh
+python3 scripts/governed.py --profile /tmp/spectre-profile
+```
+
+Servono Python 3, Git, Elixir 1.19, OTP 28, Hex, Rebar e gli eseguibili
+PostgreSQL nel PATH. Avvia il test come utente normale. Il profilo usa un
+cluster temporaneo. Aggiungi `--lean` con Lake e la toolchain indicata in
+`gam/lean/lean-toolchain` per eseguire anche i vettori del kernel formale.
+Con `--local` lo script verifica i commit delle copie affiancate già presenti.
+
+| Percorso da leggere | Cosa verificare |
+| --- | --- |
+| [Rimborso YAT](https://github.com/elchemista/spectre_gip/blob/59d54bcd59ed33f7c0ceb20bc789df9ecac5d667/test/refund_recovery_test.exs) | Il consenso mostra 6.000 centesimi. La ricevuta del servizio precede la conferma del fornitore simulato. |
+| [Budget condiviso](https://github.com/elchemista/spectre/blob/fdc0dac2f89541899b8a1aac6176cf2030402173/test/server/managed_limits_test.exs) | Due Activity competono per le ultime unità residue. La ripartenza conserva la spesa incerta. |
+| [Recupero e revisione](https://github.com/elchemista/spectre_gip/blob/59d54bcd59ed33f7c0ceb20bc789df9ecac5d667/test/integration_test.exs) | Dopo il riavvio il gestore recupera la ricevuta e un revisore distinto decide la chiusura del Duty. |
+| [Confronto con GAM](https://github.com/elchemista/ex_gam/blob/0a194b1de79bfbfca98f2e42399dfd970b75afff/test/gam/core/formal_vectors_test.exs) | Il runtime OTP verifica i casi di esaurimento del budget e revoca dopo un tentativo incerto. |
+
+Un risultato positivo di `reconcile/2` per `gip_submit` dimostra la consegna.
+Per considerare concluso un rimborso serve anche il risultato del servizio
+remoto. Il test copre una simulazione con journal SQLite e non muove denaro.
+
 `spectre_ecosystem` controlla ogni giorno che le librerie Spectre pubbliche
 compilino e passino i test insieme al core richiesto. Il risultato viene
 pubblicato come pagina HTML e come JSON utilizzabile da qualsiasi sito.
@@ -10,12 +38,13 @@ usa soltanto `contents: read`.
 La generazione giornaliera non interroga la GitHub API: SHA e versioni GitHub
 arrivano direttamente dai checkout e dagli artifact prodotti dalla matrice.
 
-## Compatibilità con la linea 0.4
+## Compatibilità con Spectre 0.5
 
-Il catalogo [`ecosystem.json`](ecosystem.json) congela la linea 0.4: core e
-nove satelliti puntano a commit Git completi già pubblicati. Anche i default del
-workflow selezionano quel core. Lab usa il Ledger fissato e Pulse riceve i suoi
-satelliti transitivi compatibili, senza richiedere una pubblicazione su Hex.
+Il catalogo [ecosystem.json](ecosystem.json) fissa il core e nove librerie
+a commit Git completi. Il test di integrazione esegue il flusso sia nel
+server principale sia in una Activity. Usa la stessa revisione del core
+selezionata dal catalogo. Il test di recupero delle ricevute aggiunge
+ExGAM, ExGIP e SpectreGIP con le revisioni in [governed.json](governed.json).
 
 `spectre_ref` permette ancora di scegliere un branch, tag o SHA diverso per il
 core. I satelliti mantengono i pin del catalogo: cambiare solo il core non
@@ -124,10 +153,10 @@ Il progetto non ha dipendenze esterne e richiede Erlang/OTP 28+ ed Elixir
 MIX_ENV=prod mix escript.build
 ./spectre-ecosystem validate
 ./spectre-ecosystem list
-./spectre-ecosystem plan --spectre-ref 0.4.0 --include-core --format github-matrix
+./spectre-ecosystem plan --spectre-ref 0.5.0 --include-core --format github-matrix
 ```
 
-L'esempio usa il tag della release 0.4.0. Sostituiscilo con un branch, tag o altro
+L'esempio usa il tag della release 0.5.0. Sostituiscilo con un branch, tag o altro
 SHA per una campagna esplicita; i pin dei satelliti restano quelli del catalogo.
 
 Per generare il feed da risultati già raccolti:

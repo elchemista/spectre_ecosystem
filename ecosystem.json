@@ -13,7 +13,7 @@
   "core": {
     "name": "spectre",
     "repository": "elchemista/spectre",
-    "default_ref": "57e762ceda1188daa60da0e068ed10b5376c3441"
+    "default_ref": "fdc0dac2f89541899b8a1aac6176cf2030402173"
   },
   "profiles": [
     "compat",
@@ -23,7 +23,7 @@
     {
       "name": "spectre_beam",
       "repository": "elchemista/spectre_beam",
-      "default_ref": "4ecb9154d52dad48982c4d1098698281a9a13982",
+      "default_ref": "bc0d00c5cbb139a4d2b43a6787daae20cb66cf4d",
       "dependencies": [
         "spectre"
       ],
@@ -32,7 +32,7 @@
     {
       "name": "spectre_directive",
       "repository": "elchemista/spectre_directive",
-      "default_ref": "e9f206592a9a8c63b2d59595a33f07dc50803c39",
+      "default_ref": "b1ba3698335f3f6c8464d03f6b50c2c4638d6036",
       "dependencies": [
         "spectre"
       ],
@@ -41,7 +41,7 @@
     {
       "name": "spectre_kinetic",
       "repository": "elchemista/spectre_kinetic",
-      "default_ref": "ee72c4924405328630e807893b23135e25c04511",
+      "default_ref": "05c280417b75b58a9bfc4b5774939aaf39ce58b6",
       "dependencies": [
         "spectre"
       ],
@@ -50,7 +50,7 @@
     {
       "name": "spectre_lab",
       "repository": "elchemista/spectre_lab",
-      "default_ref": "9aab0aa23edbcdad3997e52485eac01fa5f9540d",
+      "default_ref": "316abbe73546fb84e4ab7506d3f616a005cb9bd1",
       "dependencies": [
         "spectre",
         "spectre_ledger"
@@ -60,7 +60,7 @@
     {
       "name": "spectre_ledger",
       "repository": "elchemista/spectre_ledger",
-      "default_ref": "bd9fd23643d3b38b8c404a5a508aad80d1d35b48",
+      "default_ref": "f01dd4ce77a6e591ee48f371fddaa28e7572c737",
       "dependencies": [
         "spectre"
       ],
@@ -69,7 +69,7 @@
     {
       "name": "spectre_lens",
       "repository": "elchemista/spectre_lens",
-      "default_ref": "5cbab6e889519c98ae779a81774860f3027b5a98",
+      "default_ref": "76e7601a7631cef0ce4b005c6066b822c0456251",
       "dependencies": [
         "spectre"
       ],
@@ -78,7 +78,7 @@
     {
       "name": "spectre_mnemonic",
       "repository": "elchemista/spectre_mnemonic",
-      "default_ref": "17a021e38c78adebf2e1e3dfe1eab2ff1bcc06f9",
+      "default_ref": "10a5447fb67bdecde6d23fd04c0fd4fe490ffb4f",
       "dependencies": [
         "spectre"
       ],
@@ -87,7 +87,7 @@
     {
       "name": "spectre_prism",
       "repository": "elchemista/spectre_prism",
-      "default_ref": "4862c4f6fbfe94a449451ec3bd7ebe340766ff4f",
+      "default_ref": "19bc7c686b1a508cd473240ea9c34299055c54e1",
       "dependencies": [
         "spectre"
       ],
@@ -96,7 +96,7 @@
     {
       "name": "spectre_pulse",
       "repository": "elchemista/spectre_pulse",
-      "default_ref": "6322be2e455082f3f0f505c44213e38e76980c84",
+      "default_ref": "e39c8a75c855e496bb4c90a6150aeb4c01bf875f",
       "dependencies": [
         "spectre",
         "spectre_beam",
