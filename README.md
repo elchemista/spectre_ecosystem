@@ -19,10 +19,10 @@ Con `--local` lo script verifica i commit delle copie affiancate già presenti.
 
 | Percorso da leggere | Cosa verificare |
 | --- | --- |
-| [Rimborso YAT](https://github.com/elchemista/spectre_gip/blob/59d54bcd59ed33f7c0ceb20bc789df9ecac5d667/test/refund_recovery_test.exs) | Il consenso mostra 6.000 centesimi. La ricevuta del servizio precede la conferma del fornitore simulato. |
-| [Budget condiviso](https://github.com/elchemista/spectre/blob/fdc0dac2f89541899b8a1aac6176cf2030402173/test/server/managed_limits_test.exs) | Due Activity competono per le ultime unità residue. La ripartenza conserva la spesa incerta. |
-| [Recupero e revisione](https://github.com/elchemista/spectre_gip/blob/59d54bcd59ed33f7c0ceb20bc789df9ecac5d667/test/integration_test.exs) | Dopo il riavvio il gestore recupera la ricevuta e un revisore distinto decide la chiusura del Duty. |
-| [Confronto con GAM](https://github.com/elchemista/ex_gam/blob/0a194b1de79bfbfca98f2e42399dfd970b75afff/test/gam/core/formal_vectors_test.exs) | Il runtime OTP verifica i casi di esaurimento del budget e revoca dopo un tentativo incerto. |
+| [Rimborso YAT](https://github.com/elchemista/spectre_gip/blob/db4f5aa69191efddae6e296779fa85307052c248/test/refund_recovery_test.exs) | Il consenso mostra 6.000 centesimi. La ricevuta del servizio precede la conferma del fornitore simulato. |
+| [Budget condiviso](https://github.com/elchemista/spectre/blob/a028dcdd5ff5d5b3cc94a65fdb35ea91642040fa/test/server/managed_limits_test.exs) | Due Activity competono per le ultime unità residue. La ripartenza conserva la spesa incerta. |
+| [Recupero e revisione](https://github.com/elchemista/spectre_gip/blob/db4f5aa69191efddae6e296779fa85307052c248/test/integration_test.exs) | Dopo il riavvio il gestore recupera la ricevuta e un revisore distinto decide la chiusura del Duty. |
+| [Confronto con GAM](https://github.com/elchemista/ex_gam/blob/52fdd1035c094100f042d1935d1113a7d70ba84c/test/gam/core/formal_vectors_test.exs) | Il runtime OTP verifica i casi di esaurimento del budget e revoca dopo un tentativo incerto. |
 
 Un risultato positivo di `reconcile/2` per `gip_submit` dimostra la consegna.
 Per considerare concluso un rimborso serve anche il risultato del servizio

@@ -1,7 +1,7 @@
 name: Check and publish ecosystem
 run-name: >-
   ecosystem:${{ inputs.campaign_id || format('run-{0}', github.run_id) }}
-  core=${{ inputs.spectre_ref || 'fdc0dac2f89541899b8a1aac6176cf2030402173' }}
+  core=${{ inputs.spectre_ref || 'a028dcdd5ff5d5b3cc94a65fdb35ea91642040fa' }}
 
 on:
   push:
@@ -20,7 +20,7 @@ on:
       spectre_ref:
         description: Spectre tag, branch or commit to test
         required: false
-        default: fdc0dac2f89541899b8a1aac6176cf2030402173
+        default: a028dcdd5ff5d5b3cc94a65fdb35ea91642040fa
         type: string
       profile:
         description: Test profile
@@ -71,7 +71,7 @@ jobs:
       - name: Resolve inputs
         id: values
         env:
-          INPUT_REF: ${{ inputs.spectre_ref || 'fdc0dac2f89541899b8a1aac6176cf2030402173' }}
+          INPUT_REF: ${{ inputs.spectre_ref || 'a028dcdd5ff5d5b3cc94a65fdb35ea91642040fa' }}
           INPUT_PROFILE: ${{ inputs.profile || 'compat' }}
           INPUT_PACKAGES: ${{ inputs.packages || 'all' }}
           INPUT_CAMPAIGN: ${{ inputs.campaign_id }}

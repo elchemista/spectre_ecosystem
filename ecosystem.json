@@ -13,7 +13,7 @@
   "core": {
     "name": "spectre",
     "repository": "elchemista/spectre",
-    "default_ref": "fdc0dac2f89541899b8a1aac6176cf2030402173"
+    "default_ref": "a028dcdd5ff5d5b3cc94a65fdb35ea91642040fa"
   },
   "profiles": [
     "compat",
@@ -60,7 +60,7 @@
     {
       "name": "spectre_ledger",
       "repository": "elchemista/spectre_ledger",
-      "default_ref": "f01dd4ce77a6e591ee48f371fddaa28e7572c737",
+      "default_ref": "537433f53379fd77c1093e15da100af1bc9a606b",
       "dependencies": [
         "spectre"
       ],
