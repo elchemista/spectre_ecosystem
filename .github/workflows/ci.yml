@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [feat/governed-recovery]
+    branches: [main, feat/governed-recovery]
   pull_request:
   workflow_dispatch:
 
