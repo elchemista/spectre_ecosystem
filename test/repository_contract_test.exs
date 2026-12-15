@@ -72,6 +72,10 @@ defmodule Spectre.Ecosystem.RepositoryContractTest do
     assert workflow =~ "--results-dir compatibility-results"
     assert workflow =~ "actions/upload-pages-artifact@"
     assert workflow =~ "actions/deploy-pages@"
+    assert workflow =~ "PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}"
+    assert workflow =~ "name: ${{ env.PAGES_ARTIFACT }}"
+    assert workflow =~ "pages_artifact: ${{ env.PAGES_ARTIFACT }}"
+    assert workflow =~ "artifact_name: ${{ needs.publish.outputs.pages_artifact }}"
   end
 
   test "central compatibility checks out and tests every public repository" do

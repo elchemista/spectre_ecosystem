@@ -10,13 +10,16 @@ satellite dependency or integration suite is added to the core package.
 For local development, place `spectre_ecosystem` and the nine package
 checkouts beside each other. Use the catalog revisions for a reproducible run;
 changing a sibling checkout deliberately tests that local source instead.
-Set `SPECTRE_PATH` explicitly to test a core source checkout instead of Hex.
+Set `SPECTRE_PATH` to test a core source checkout. Leave it unset to use Hex.
 
-From this directory:
+To run the same check as CI from this directory, use the sibling core checkout.
+The helper keeps transitive Hex versions locked when Mix switches to local paths.
 
 ```sh
-mix deps.get
-mix test
+export SPECTRE_PATH="$(cd ../../../spectre && pwd)"
+elixir ../../scripts/locked_deps.exs
+mix compile --warnings-as-errors
+mix test --max-cases 4
 ```
 
 `support/workflow.ex` contains the complete Stack, Agent and Server. Lens and Mnemonic use

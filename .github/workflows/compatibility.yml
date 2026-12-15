@@ -282,9 +282,12 @@ jobs:
     needs: [plan, compatibility]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      pages_artifact: ${{ env.PAGES_ARTIFACT }}
     env:
       MIX_ENV: prod
       STATUS_SITE: status-site
+      PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
     steps:
       - name: Check out ecosystem publisher
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -330,6 +333,7 @@ jobs:
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
+          name: ${{ env.PAGES_ARTIFACT }}
           path: ${{ env.STATUS_SITE }}
 
   deploy:
@@ -348,3 +352,5 @@ jobs:
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.publish.outputs.pages_artifact }}

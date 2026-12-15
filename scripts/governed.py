@@ -54,9 +54,14 @@ def verify(root, lean, profile):
         run("gam", "python3", "conformance/run.py")
     for project in ("ex_gam", "spectre", "ex_gip", "spectre_gip",
                     "ex_gip/examples/spectre", "spectre_ledger"):
-        run(project, "mix", "deps.get", "--check-locked")
+        run(project, "elixir", str(ROOT / "scripts/locked_deps.exs"))
         run(project, "mix", "compile", "--warnings-as-errors")
-        tests = ["test/server/managed_limits_test.exs", "test/server/managed_reviewer_test.exs"] if project == "spectre" else []
+        tests = []
+        if project == "spectre":
+            tests = ["test/server/managed_limits_test.exs", "test/server/managed_reviewer_test.exs"]
+        elif project == "ex_gip":
+            # Keep the loopback timeout and registry restart tests isolated from other cases.
+            tests = ["--max-cases", "1"]
         run(project, "mix", "test", "--warnings-as-errors", *tests)
         if project in ("spectre", "spectre_gip"):
             run(project, "mix", "test", "--warnings-as-errors", *tests, SPECTRE_TEST_PROJECTION="1")

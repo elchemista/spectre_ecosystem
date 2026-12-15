@@ -46,12 +46,15 @@ jobs:
         with:
           toolchain: "1.91.0"
 
+      - name: Fetch locked dependencies for the source checkout
+        working-directory: checkouts/spectre_ecosystem/integration/stack_tools
+        run: elixir ../../scripts/locked_deps.exs
+
       - name: Compile and test the complete Stack
         working-directory: checkouts/spectre_ecosystem/integration/stack_tools
         env:
           SPECTRE_PATH: ${{ github.workspace }}/checkouts/spectre
         run: |
-          mix deps.get --check-locked
           mix compile --warnings-as-errors
           mix deps | grep -E '^\* spectre ' | grep -F -- "($SPECTRE_PATH) (mix)"
           mix test --max-cases 4

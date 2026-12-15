@@ -103,14 +103,19 @@ Il job **Nine-package AgentServer integration** della CI ecosystem seleziona cor
 e satelliti dagli SHA di `ecosystem.json`. Questa verifica vive nell'ecosistema;
 la CI del core resta indipendente dai checkout delle librerie.
 
-Con i repository come directory sorelle:
+Con il core e i nove pacchetti affiancati a questo repository, esegui
 
 ```bash
 cd integration/stack_tools
-mix deps.get --check-locked
+export SPECTRE_PATH="$(cd ../../../spectre && pwd)"
+elixir ../../scripts/locked_deps.exs
 mix compile --warnings-as-errors
 mix test --max-cases 4
 ```
+
+Lo script esclude da una copia temporanea di `mix.lock` solo i pacchetti
+caricati da percorsi locali. Così `--check-locked` continua a verificare le
+versioni delle loro dipendenze anche dopo una nuova pubblicazione su Hex.
 
 ## Feed pubblico
 
