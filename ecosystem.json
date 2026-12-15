@@ -96,7 +96,7 @@
     {
       "name": "spectre_pulse",
       "repository": "elchemista/spectre_pulse",
-      "default_ref": "e39c8a75c855e496bb4c90a6150aeb4c01bf875f",
+      "default_ref": "46cb092da9ee3ba3f8b0bff31592985ebc2647be",
       "dependencies": [
         "spectre",
         "spectre_beam",
